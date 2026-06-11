@@ -1,0 +1,7 @@
+services:
+  neon-strike:
+    build: .
+    container_name: neon-strike
+    ports:
+      - "8080:80"
+    restart: unless-stopped
