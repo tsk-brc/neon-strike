@@ -19,6 +19,10 @@ updates:
         update-types:
           - minor
           - patch
+        # 除外しないと、Dependabotは@vitest/coverage-v8をこちらのグループに入れ、vitestと別のPRになる
+        exclude-patterns:
+          - vitest
+          - "@vitest/*"
     ignore:
       # typescript-eslintがTypeScript 6.1未満にしか対応していないため、6.0系に留める
       # TODO: typescript-eslintがTypeScript 7に対応したら外す
