@@ -1,0 +1,50 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    # minor・patchは自動でマージするので、乗っ取られて公開された版を取り込まないよう公開から7日待つ。
+    # 更新は週1回なので、遅れても1回分で済む。脆弱性の修正（security updates）は待たない
+    cooldown:
+      default-days: 7
+    groups:
+      # @vitest/coverage-v8はvitestと同じバージョンでないと入らないので、majorも含めて1つのPRで上げる
+      vitest:
+        patterns:
+          - vitest
+          - "@vitest/*"
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # typescript-eslintがTypeScript 6.1未満にしか対応していないため、6.0系に留める
+      # TODO: typescript-eslintがTypeScript 7に対応したら外す
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      github-actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # nginxはマイナー番号が奇数だとmainlineになる。stableに留めるので、奇数への更新PRは閉じる
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      docker-minor-and-patch:
+        update-types:
+          - minor
+          - patch
