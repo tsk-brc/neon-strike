@@ -42,6 +42,7 @@ npm run dev            # 開発サーバー
 npm test               # テスト実行
 npm run test:coverage  # カバレッジ計測(閾値 100%)
 npm run build          # 型チェック + 本番ビルド
+npm run ci             # 型チェック・脆弱性チェック・テスト・ビルドをまとめて実行(CIのうちDockerビルド以外)
 ```
 
 ## 構成
