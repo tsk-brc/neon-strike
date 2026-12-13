@@ -23,6 +23,8 @@ updates:
         exclude-patterns:
           - vitest
           - '@vitest/*'
+          # Prettierはpatchでも整形が変わることがあり、format:checkで落ちるとグループ全体が自動マージされなくなるので、別のPRにする
+          - prettier
     ignore:
       # typescript-eslintがTypeScript 6.1未満にしか対応していないため、6.0系に留める
       # TODO: typescript-eslintがTypeScript 7に対応したら外す
