@@ -1,0 +1,2 @@
+# Claude Codeの各自の設定。Gitの全体設定でだけ除外されていて、Prettierはリポジトリの除外設定しか読まない
+.claude/settings.local.json
