@@ -1,0 +1,19 @@
+# ホストのnode_modulesを入れると、npm ciで入れたLinux向けのネイティブバイナリの上にホストのOS向けのものが重なる
+node_modules
+dist
+coverage
+
+.git
+.github
+.claude
+
+**/*.log
+**/npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+**/.DS_Store
+.idea
+.vscode
+**/*.swp
