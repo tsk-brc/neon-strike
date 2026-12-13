@@ -188,7 +188,9 @@ describe('Game: 敵のスポーンと挙動', () => {
     const g = playingGame();
     g.px = 240;
     g.py = 600;
-    g.enemies.push(makeEnemy({ kind: 'tank', r: 26, hp: 5, maxHp: 5, x: 240, y: 100, vy: 0, fireTimer: 0.001 }));
+    g.enemies.push(
+      makeEnemy({ kind: 'tank', r: 26, hp: 5, maxHp: 5, x: 240, y: 100, vy: 0, fireTimer: 0.001 }),
+    );
     g.update(0.01, makeInput());
     const shot = g.bullets.find((b) => !b.friendly);
     expect(shot).toBeDefined();
@@ -199,7 +201,9 @@ describe('Game: 敵のスポーンと挙動', () => {
   it('tank と同座標でも距離 0 除算にならない', () => {
     const g = playingGame();
     g.invincible = 5; // 接触ダメージ回避
-    g.enemies.push(makeEnemy({ kind: 'tank', r: 26, hp: 5, maxHp: 5, x: g.px, y: g.py, vy: 0, fireTimer: 0.001 }));
+    g.enemies.push(
+      makeEnemy({ kind: 'tank', r: 26, hp: 5, maxHp: 5, x: g.px, y: g.py, vy: 0, fireTimer: 0.001 }),
+    );
     g.update(0.001, makeInput());
     const shot = g.bullets.find((b) => !b.friendly)!;
     expect(Number.isFinite(shot.vx)).toBe(true);

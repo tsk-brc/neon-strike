@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Game } from '../src/core/game';
 import { Renderer } from '../src/render/renderer';
 import { makeBullet, makeCtx, makeEnemy, seq } from './helpers';
@@ -17,7 +17,7 @@ describe('Renderer', () => {
   it('title 画面を描画する', () => {
     const { game, renderer, ctx } = setup();
     renderer.draw(game);
-    const texts = (ctx.fillText as Mock).mock.calls.map((c) => c[0]);
+    const texts = vi.mocked(ctx.fillText).mock.calls.map((c) => c[0]);
     expect(texts).toContain('NEON STRIKE');
     expect(texts).toContain('PRESS SPACE / TAP TO START');
     expect(ctx.save).toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe('Renderer', () => {
     expect(ctx.rotate).toHaveBeenCalled(); // weaver
     expect(ctx.createRadialGradient).toHaveBeenCalled(); // 星雲
     expect(ctx.createLinearGradient).toHaveBeenCalled(); // 背景・自機・tank
-    const texts = (ctx.fillText as Mock).mock.calls.map((c) => c[0]);
+    const texts = vi.mocked(ctx.fillText).mock.calls.map((c) => c[0]);
     expect(texts).toContain('SCORE 0');
     expect(texts).toContain('WAVE 1');
     expect(texts).not.toContain('NEON STRIKE');
@@ -53,14 +53,14 @@ describe('Renderer', () => {
     game.invincible = 1;
     game.time = 1 / 12 + 1e-6; // floor(time*12) === 1 → 奇数 → 非表示
     renderer.draw(game);
-    const visibleCalls = (ctx.translate as Mock).mock.calls.length;
+    const visibleCalls = vi.mocked(ctx.translate).mock.calls.length;
 
     const second = setup();
     second.game.start();
     second.game.invincible = 1;
     second.game.time = 2 / 12 + 1e-6; // floor === 2 → 偶数 → 表示
     second.renderer.draw(second.game);
-    const blinkOnCalls = (second.ctx.translate as Mock).mock.calls.length;
+    const blinkOnCalls = vi.mocked(second.ctx.translate).mock.calls.length;
     expect(blinkOnCalls).toBeGreaterThan(visibleCalls);
   });
 
@@ -70,7 +70,7 @@ describe('Renderer', () => {
     game.lives = 0;
     game.score = 1234;
     renderer.draw(game);
-    const texts = (ctx.fillText as Mock).mock.calls.map((c) => c[0]);
+    const texts = vi.mocked(ctx.fillText).mock.calls.map((c) => c[0]);
     expect(texts).toContain('GAME OVER');
     expect(texts).toContain('SCORE 1234');
     expect(texts).toContain('PRESS FIRE TO RETRY');
@@ -81,14 +81,14 @@ describe('Renderer', () => {
     first.game.start();
     first.game.invincible = 0;
     first.renderer.draw(first.game);
-    const with3 = (first.ctx.closePath as Mock).mock.calls.length;
+    const with3 = vi.mocked(first.ctx.closePath).mock.calls.length;
 
     const second = setup();
     second.game.start();
     second.game.invincible = 0;
     second.game.lives = 1;
     second.renderer.draw(second.game);
-    const with1 = (second.ctx.closePath as Mock).mock.calls.length;
+    const with1 = vi.mocked(second.ctx.closePath).mock.calls.length;
     expect(with3 - with1).toBe(2);
   });
 
@@ -98,7 +98,7 @@ describe('Renderer', () => {
     game.shake = 10;
     game.time = 0.1;
     renderer.draw(game);
-    const [ox, oy] = (ctx.translate as Mock).mock.calls[0];
+    const [ox, oy] = vi.mocked(ctx.translate).mock.calls[0];
     expect(Math.abs(ox) + Math.abs(oy)).toBeGreaterThan(0);
     vi.restoreAllMocks();
   });

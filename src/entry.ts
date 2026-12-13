@@ -1,3 +1,3 @@
-import { boot, type BootWindow } from './main';
+import { boot } from './main';
 
-boot(window as unknown as BootWindow);
+boot(window);

@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: "/"
+    directory: '/'
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -14,7 +14,7 @@ updates:
       vitest:
         patterns:
           - vitest
-          - "@vitest/*"
+          - '@vitest/*'
       npm-minor-and-patch:
         update-types:
           - minor
@@ -22,7 +22,9 @@ updates:
         # 除外しないと、Dependabotは@vitest/coverage-v8をこちらのグループに入れ、vitestと別のPRになる
         exclude-patterns:
           - vitest
-          - "@vitest/*"
+          - '@vitest/*'
+          # Prettierはpatchでも整形が変わることがあり、format:checkで落ちるとグループ全体が自動マージされなくなるので、別のPRにする
+          - prettier
     ignore:
       # typescript-eslintがTypeScript 6.1未満にしか対応していないため、6.0系に留める
       # TODO: typescript-eslintがTypeScript 7に対応したら外す
@@ -31,7 +33,7 @@ updates:
           - version-update:semver-major
 
   - package-ecosystem: github-actions
-    directory: "/"
+    directory: '/'
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -43,7 +45,7 @@ updates:
 
   # nginxはマイナー番号が奇数だとmainlineになる。stableに留めるので、奇数への更新PRは閉じる
   - package-ecosystem: docker
-    directory: "/"
+    directory: '/'
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
