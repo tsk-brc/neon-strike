@@ -43,7 +43,6 @@ updates:
           - minor
           - patch
 
-  # nginxはマイナー番号が奇数だとmainlineになる。stableに留めるので、奇数への更新PRは閉じる
   - package-ecosystem: docker
     directory: '/'
     schedule:
@@ -54,3 +53,11 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # nginxはマイナー番号が奇数だとmainlineになる。stableに留めるため、奇数のマイナーを除外する。
+      # 新しいstableと次のmainlineは同じころに出るので、stableに上げたら、それより後の奇数が2つ以上あるようにする
+      - dependency-name: nginx
+        versions:
+          - '>= 1.31, < 1.32'
+          - '>= 1.33, < 1.34'
+          - '>= 1.35, < 1.36'
