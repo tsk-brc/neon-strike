@@ -26,6 +26,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    outputs:
+      table: ${{ steps.coverage.outputs.table }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,6 +36,67 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:coverage
+      # 閾値を下回ってテストが失敗したときこそ数値を見たいので、失敗してもレポートを出す
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage
+          path: coverage/
+      - name: Write coverage to job summary
+        id: coverage
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const { total } = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
+          const rows = [
+            ['Statements', total.statements],
+            ['Branches', total.branches],
+            ['Functions', total.functions],
+            ['Lines', total.lines],
+          ].map(([name, m]) => `| ${name} | ${m.pct}% | ${m.covered} / ${m.total} |`);
+          const table = ['| 種類 | カバレッジ | 通った数 / 全体 |', '|---|---|---|', ...rows].join('\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `table<<COVERAGE_TABLE\n${table}\nCOVERAGE_TABLE\n`);
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            `## カバレッジ\n\n${table}\n\nHTMLのレポートは、このページのArtifactsの\`coverage\`からダウンロードできます。\n`,
+          );
+          JS
+
+  coverage-comment:
+    needs: test
+    # フォークからのPRではトークンが読み取り専用でコメントを書けないため、このリポジトリのブランチからのPRに限る
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request'
+      && needs.test.outputs.table != ''
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    # testジョブはPRのコードと依存パッケージを実行するので、書き込みの権限はコメントを書くだけのこのジョブに分ける
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post coverage comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          TABLE: ${{ needs.test.outputs.table }}
+          TEST_RESULT: ${{ needs.test.result }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- coverage-report -->'
+          body=$(printf '%s\n' "$marker" '## カバレッジ' '' "$TABLE" '' \
+            "対象のコミット: ${HEAD_SHA:0:7}（testジョブ: ${TEST_RESULT}）" '' \
+            "HTMLのレポートは、[CIの実行結果](${RUN_URL})のArtifactsの\`coverage\`からダウンロードできます。")
+          # pushのたびにコメントが増えないよう、前に書いたコメントがあれば書き換える
+          id=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\"))) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${id}" -f body="$body" > /dev/null
+          else
+            gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="$body" > /dev/null
+          fi
 
   build:
     runs-on: ubuntu-latest
