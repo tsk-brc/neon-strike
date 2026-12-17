@@ -11,8 +11,6 @@
 - [ ] 変更に合わせてテストを追加・更新した
 - [ ] `npm run test:coverage`でカバレッジ100%を保っている
 - [ ] ゲームの挙動や見た目を変えた場合、PCのキーボードとスマホのタッチの両方で動作を確認した
-- [ ] `src`・`index.html`・`public`を変えた場合、`public/sw.js`の`CACHE`の版を上げた
-  <!-- Service Workerはindex.htmlもキャッシュから返すので、上げないと一度開いた端末では古い版が表示され続ける -->
 
 ## 関連するissue・PR
 

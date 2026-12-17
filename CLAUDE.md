@@ -30,7 +30,6 @@ Nodeのバージョンは`.node-version`にある。CIもここから読む。
 ## 決まり
 
 - カバレッジ（lines・branches・functions・statements）は100%から下げない。`src/`を変えたら、通らない分岐が残らないようにテストを足す
-- `src/`・`index.html`・`public/`を変えたら、`public/sw.js`の`CACHE`の末尾の番号を1つ上げる。Service Workerが`index.html`もキャッシュから返すので、上げないと一度開いた端末では古い版が表示され続ける。ページの読み込みをネットワーク優先に直したら、この決まりは要らなくなる
 - 配信するコードに依存ライブラリを入れない。`package.json`は`devDependencies`だけにする
 - ゲームの挙動や見た目を変えたら、PCのキーボードとスマホのタッチの両方で確かめる
 - Nodeのメジャーは、`.node-version`とDockerfileの`FROM node:`で揃える
